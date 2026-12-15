@@ -72,17 +72,20 @@ ul.l{padding-left:18px;margin:.3em 0 1em}ul.l li{margin:.35em 0}
 @media(max-width:560px){.cal div{grid-template-columns:1fr;gap:2px}.bar{grid-template-columns:1fr}}
 footer{background:var(--pine);color:light-dark(#fff,#0f1c18);font-size:14px}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-size:12px}.stack td:empty{display:none}}
-.curbtn{position:fixed;right:16px;bottom:16px;z-index:50;display:flex;align-items:center;gap:10px;background:var(--red);color:#fff;border:2px solid var(--gold);border-radius:999px;padding:8px 18px 8px 9px;font:inherit;cursor:pointer;box-shadow:0 6px 22px rgba(0,0,0,.35);max-width:calc(100vw - 32px);text-align:left;transition:transform .12s ease,filter .12s ease}
+.controls{position:fixed;right:16px;bottom:16px;z-index:50;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.curbtn{display:flex;align-items:center;gap:10px;background:var(--red);color:#fff;border:2px solid var(--gold);border-radius:999px;padding:8px 18px 8px 9px;font:inherit;cursor:pointer;box-shadow:0 6px 22px rgba(0,0,0,.35);max-width:calc(100vw - 32px);text-align:left;transition:transform .12s ease,filter .12s ease}
 .curbtn:hover{filter:brightness(1.08);transform:translateY(-2px)}
 .curbtn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .curbtn .sym{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--gold);color:#1b1a19;font-weight:700;font-size:23px;line-height:1}
 .curbtn b{display:block;font-size:15px;line-height:1.2}
 .curbtn small{display:block;font-size:12px;line-height:1.25;opacity:.92;margin-top:2px}
-@media print{.curbtn{display:none}}
+@media print{.controls{display:none}}
+@media(max-width:480px){.controls{right:10px;bottom:10px;gap:8px}.curbtn{padding:7px 14px 7px 7px}.curbtn .sym{width:36px;height:36px;font-size:20px}.curbtn b{font-size:14px}.curbtn small{font-size:11px}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
+<div id="page">
 
 <header class="band hero">
 <div class="in">
@@ -100,11 +103,6 @@ footer{background:var(--pine);color:light-dark(#fff,#0f1c18);font-size:14px}
 <nav class="scroll" aria-label="Sections">
 <a href="#plan">Day by day</a><a href="#trains">Trains</a><a href="#hotels">Hotels</a><a href="#food">Food &amp; cafés</a><a href="#do">Things to do</a><a href="#xmas">Christmas in Frankfurt</a><a href="#book">When to book</a><a href="#budget">Budget</a>
 </nav>
-
-<button class="curbtn" id="curBtn" type="button" aria-pressed="false" title="Switch all prices between AUD and THB (1 AUD ≈ 21 THB)">
-<span class="sym" id="curSym" aria-hidden="true">฿</span>
-<span><b id="curAct">Show prices in Thai Baht</b><small>1 AUD ≈ 21 THB</small></span>
-</button>
 
 <section class="band" id="plan"><div class="in">
 <h2>The plan, day by day</h2>
@@ -178,6 +176,18 @@ footer{background:var(--pine);color:light-dark(#fff,#0f1c18);font-size:14px}
 <footer class="band"><div class="in">
 <p>Researched December 2026 from official tourism, rail operator and hotel sites, Seat61, Time Out, Michelin, Gault&amp;Millau and travel guides. All 2027 dates, opening hours and prices need checking closer to the trip.</p>
 </div></footer>
+</div>
+
+<div class="controls" role="group" aria-label="Language and currency">
+<button class="curbtn" id="langBtn" type="button" aria-pressed="false" title="Translate the page into Thai (place, hotel, restaurant and train names are kept)">
+<span class="sym" id="langSym" aria-hidden="true">ก</span>
+<span><b id="langAct">Translate to Thai</b><small id="langHint">เปลี่ยนหน้าเป็นภาษาไทย</small></span>
+</button>
+<button class="curbtn" id="curBtn" type="button" aria-pressed="false" title="Switch all prices between AUD and THB (1 AUD ≈ 21 THB)">
+<span class="sym" id="curSym" aria-hidden="true">฿</span>
+<span><b id="curAct">Show prices in Thai Baht</b><small>1 AUD ≈ 21 THB</small></span>
+</button>
+</div>
 
 <script>
 {
@@ -334,48 +344,379 @@ $('bars').innerHTML=B.map(b=>`<div class="bar"><span>${b[0]}</span><div class="t
 <script>
 {
 const RATE=21;
-const fmtTHB=n=>Math.round(n*RATE).toLocaleString('en-US');
+const TH={
+"Europe Christmas trip, 13–27 Dec 2027":"ทริปคริสต์มาสยุโรป 13–27 ธ.ค. 2027",
+"3 adults, each with a large suitcase and a carry-on, travelling by train through the Christmas markets of Germany, Switzerland, Italy and France. All prices are in":"ผู้ใหญ่ 3 คน แต่ละคนมีกระเป๋าเดินทางใบใหญ่ 1 ใบและกระเป๋าถือขึ้นเครื่อง 1 ใบ เดินทางโดยรถไฟผ่านตลาดคริสต์มาสในเยอรมนี สวิตเซอร์แลนด์ อิตาลี และฝรั่งเศส ราคาทั้งหมดเป็น",
+"and are estimates: December 2027 fares and room rates aren't published yet.":"และเป็นราคาประมาณ: ค่าโดยสารและราคาห้องพักเดือนธันวาคม 2027 ยังไม่ประกาศ",
+"Trains for all 3, booked early, 2nd class (≈ $3,150–3,600 on flexible fares)":"รถไฟสำหรับ 3 คน จองล่วงหน้า ชั้น 2 (ประมาณ $3,150–3,600 สำหรับตั๋วแบบยืดหยุ่น)",
+"Hotels for all 3 in Zurich, Milan and Strasbourg (≈ $4,700–6,950 if you also need Frankfurt)":"โรงแรมสำหรับ 3 คนใน Zurich, Milan และ Strasbourg (ประมาณ $4,700–6,950 หากต้องการ Frankfurt ด้วย)",
+"Book first":"จองก่อน",
+"The Strasbourg hotel (as soon as rates open), the Last Supper (≈ June 2027) and the trains (≈ mid-Oct 2027)":"โรงแรมใน Strasbourg (ทันทีที่เปิดให้จอง) The Last Supper (ประมาณ มิ.ย. 2027) และรถไฟ (ประมาณกลาง ต.ค. 2027)",
+"Day by day":"แผนรายวัน",
+"Trains":"รถไฟ",
+"Hotels":"โรงแรม",
+"Food & cafés":"อาหารและคาเฟ่",
+"Things to do":"กิจกรรม",
+"Christmas in Frankfurt":"คริสต์มาสใน Frankfurt",
+"When to book":"เวลาที่ควรจอง",
+"Budget":"งบประมาณ",
+"The plan, day by day":"แผนการเดินทางรายวัน",
+"This follows your draft, with two fixes: your travel days (18, 20, 22 and 24 Dec) are mostly spent on the train, and 20 Dec 2027 is a Monday, when Milan's museums and the Last Supper are closed.":"แผนนี้เป็นไปตามร่างของคุณ พร้อมแก้ไข 2 จุด: วันเดินทางของคุณ (18, 20, 22 และ 24 ธ.ค.) ใช้เวลาส่วนใหญ่บนรถไฟ และวันที่ 20 ธ.ค. 2027 เป็นวันจันทร์ ซึ่งพิพิธภัณฑ์ของ Milan และ The Last Supper ปิด",
+"Trains: routes, times, prices and links":"รถไฟ: เส้นทาง เวลา ราคา และลิงก์",
+"Every leg runs after the timetable change on 12 Dec 2027, so most tickets go on sale around":"ทุกช่วงการเดินทางเริ่มหลังการเปลี่ยนแปลงตารางเวลาเมื่อวันที่ 12 ธ.ค. 2027 ดังนั้นตั๋วส่วนใหญ่จะเปิดขายประมาณ",
+"mid-October 2027":"กลางเดือนตุลาคม 2027",
+". Book all 3 people on one booking and pick seats at a table or next to the luggage racks.":" จองทั้ง 3 คนในรายการเดียวและเลือกที่นั่งแบบมีโต๊ะหรือข้างชั้นวางกระเป๋า",
+"Date":"วันที่",
+"Leg":"ช่วงเส้นทาง",
+"Best route":"เส้นทางที่ดีที่สุด",
+"Time":"เวลา",
+"Per adult, 2nd class (early → flexible)":"ต่อผู้ใหญ่ 1 คน ชั้น 2 (จองล่วงหน้า → ยืดหยุ่น)",
+"Per adult, 1st class (early → flexible)":"ต่อผู้ใหญ่ 1 คน ชั้น 1 (จองล่วงหน้า → ยืดหยุ่น)",
+"Book":"จอง",
+"Luggage tips for three big cases":"เคล็ดลับกระเป๋าเดินทางใบใหญ่ 3 ใบ",
+"Passes: a Eurail Global pass and a BahnCard 25 don't pay off if you book early. Group fares start at 6 people on DB and 10 on SBB and SNCF, so none apply to 3. For the airport run, an RMV group day ticket (up to 5 people) may beat three singles. Check SBB's":"บัตรโดยสาร: Eurail Global pass และ BahnCard 25 ไม่คุ้มค่าหากจองล่วงหน้า ตั๋วกลุ่มเริ่มที่ 6 คนบน DB และ 10 คนบน SBB และ SNCF จึงไม่ใช้กับ 3 คน สำหรับเส้นทางไปสนามบิน ตั๋วรายวันแบบกลุ่มของ RMV (สูงสุด 5 คน) อาจถูกกว่าตั๋วเดี่ยว 3 ใบ ตรวจสอบหน้า",
+"timetable changes Europe":"การเปลี่ยนแปลงตารางเวลาเดินรถในยุโรป",
+"page before booking: the Munich–Lindau and Chiasso–Como lines have had works.":"ของ SBB ก่อนจอง: เส้นทาง Munich–Lindau และ Chiasso–Como เคยมีการก่อสร้าง",
+"Hotels: mid-range, close to the station, with a lift":"โรงแรม: ระดับกลาง ใกล้สถานี และมีลิฟต์",
+"Every pick is 1–5 minutes' flat walk from the main station, so you can roll the cases in. Prices are per night for the whole group, priced two ways: one triple room, or a double plus a single room for the aunt. Breakfast is mostly extra (about $25–33 each).":"ทุกตัวเลือกเดินราบเรียบ 1–5 นาทีจากสถานีหลัก จึงลากกระเป๋าเข้าไปได้ ราคาต่อคืนสำหรับทั้งกลุ่ม คิด 2 แบบ: ห้องพัก 3 คน 1 ห้อง หรือห้องคู่พร้อมห้องเดี่ยวสำหรับคุณน้า อาหารเช้าส่วนใหญ่คิดเพิ่ม (ประมาณ $25–33 ต่อคน)",
+"Check before you book:":"ตรวจสอบก่อนจอง:",
+"lifts are confirmed only at Hotel Monopol, Hôtel Bristol Strasbourg and Mercure Strasbourg, so email the others, especially Fred Hotel Zürich. Many \"triples\" are a double with a sofa bed, so ask what the third bed is.":"ลิฟต์ยืนยันแล้วเฉพาะ Hotel Monopol, Hôtel Bristol Strasbourg และ Mercure Strasbourg เท่านั้น จึงควรอีเมลโรงแรมอื่น โดยเฉพาะ Fred Hotel Zürich “ห้องพัก 3 คน” หลายแห่งเป็นห้องคู่พร้อมโซฟาเบด จึงควรถามว่าเตียงที่ 3 คืออะไร",
+"City taxes per person per night: Frankfurt €2, Zurich CHF 2.50–3.50, Milan €5–10 (it was €10 at 4★ in the 2026 Olympic year), Strasbourg €1.87 at 3★ and €2.86 at 4★. Room prices are estimates of typical December rates; live prices will differ.":"ภาษีเมืองต่อคนต่อคืน: Frankfurt €2, Zurich CHF 2.50–3.50, Milan €5–10 (ปีโอลิมปิก 2026 อยู่ที่ €10 สำหรับโรงแรม 4★), Strasbourg €1.87 สำหรับ 3★ และ €2.86 สำหรับ 4★ ราคาห้องพักเป็นราคาประมาณของอัตราเดือนธันวาคมทั่วไป ราคาจริงจะแตกต่างออกไป",
+"Food, cafés and viral spots":"อาหาร คาเฟ่ และร้านดังบนโซเชียล",
+"\"Viral\" is only claimed where a source said a place went big on TikTok or Instagram. Prices are per person. Asian picks are included in every city except Colmar, where there were no reliable ones.":"ใช้คำว่า “ไวรัล” เฉพาะเมื่อมีแหล่งข้อมูลระบุว่าสถานที่นั้นดังมากบน TikTok หรือ Instagram เท่านั้น ราคาต่อคน มีตัวเลือกอาหารเอเชียในทุกเมืองยกเว้น Colmar ซึ่งไม่มีร้านที่น่าเชื่อถือ",
+"Sunset is around 16:30 everywhere, so plan rooftops and viewpoints for 15:30–16:30 and the markets after dark. Market dates shown are the 2026 dates; confirm the 2027 dates in autumn 2027.":"พระอาทิตย์ตกประมาณ 16:30 ทุกที่ จึงควรวางแผนขึ้นดาดฟ้าและจุดชมวิวช่วง 15:30–16:30 และไปตลาดหลังมืด วันที่ตลาดที่แสดงเป็นวันที่ในปี 2026 ควรตรวจสอบวันที่ปี 2027 อีกครั้งในฤดูใบไม้ร่วงปี 2027",
+"Christmas in Frankfurt: most things are shut":"คริสต์มาสใน Frankfurt: ส่วนใหญ่ปิด",
+"The Frankfurt market closed on 22 Dec in 2026, so it will likely be over when you're back on the 24th. Shops close around 13:00–14:00 on Fri 24 Dec. Sat 25 Dec is a public holiday and Sun 26 Dec is both a holiday and a Sunday, so almost all shops stay closed. Mon 27 Dec is a normal day.":"ในปี 2026 ตลาด Frankfurt ปิดวันที่ 22 ธ.ค. ดังนั้นน่าจะปิดแล้วเมื่อคุณกลับมาวันที่ 24 ร้านค้าปิดประมาณ 13:00–14:00 วันศุกร์ที่ 24 ธ.ค. วันเสาร์ที่ 25 ธ.ค. เป็นวันหยุดนักขัตฤกษ์ และวันอาทิตย์ที่ 26 ธ.ค. เป็นทั้งวันหยุดและวันอาทิตย์ ร้านค้าจึงปิดเกือบทั้งหมด วันจันทร์ที่ 27 ธ.ค. เป็นวันปกติ",
+"Gift shopping, since 26 Dec won't work":"ซื้อของขวัญ เพราะวันที่ 26 ธ.ค. ไม่น่าจะได้",
+"Buy as you go: Lebkuchen tins in Nuremberg, Lindt and Sprüngli in Zurich, panettone in Milan, bredele and ornaments in Strasbourg and Colmar.":"ซื้อไปเรื่อย ๆ: ขนม Lebkuchen ใน Nuremberg, Lindt และ Sprüngli ใน Zurich, panettone ใน Milan, bredele และของตกแต่งใน Strasbourg และ Colmar",
+"Fri 24 Dec, first thing in the morning (it's busy; you'll be on the train most of it, so this is tight).":"วันศุกร์ที่ 24 ธ.ค. เช้าตรู่ (คนแน่นและคุณจะอยู่บนรถไฟเกือบทั้งวัน จึงค่อนข้างกระชั้นชิด)",
+"Mon 27 Dec before your flight: the Zeil, MyZeil and Goethestraße.":"วันจันทร์ที่ 27 ธ.ค. ก่อนบิน: Zeil, MyZeil และ Goethestraße",
+"Frankfurt Hbf and airport shops open on holidays, but only for basics and chocolate.":"ร้านค้าใน Frankfurt Hbf และสนามบินเปิดในวันหยุด แต่มีแค่ของจำเป็นและช็อกโกแลต",
+"What's on":"มีอะไรให้ทำ",
+"24 Dec, 17:00–17:30:":"24 ธ.ค. 17:00–17:30:",
+"the Great City Bell Ringing. About 50 bells from 10 churches ring together; stand on the Römerberg.":"Great City Bell Ringing ระฆังประมาณ 50 ใบจากโบสถ์ 10 แห่งจะตีพร้อมกัน ยืนฟังที่ Römerberg",
+"Church services":"พิธีในโบสถ์",
+"at the Kaiserdom and Protestant churches on 24–25 Dec. Check dom-frankfurt.de in December; arrive 30–45 min early.":"ที่ Kaiserdom และโบสถ์โปรเตสแตนต์ในวันที่ 24–25 ธ.ค. ตรวจสอบ dom-frankfurt.de ในเดือนธันวาคม ไปถึงก่อน 30–45 นาที",
+"(about $20 each in 2025/26; closed on 24 Dec). A good 25 or 26 Dec evening, if it runs in 2027.":"(ประมาณ $20 ต่อคนในปี 2025/26 ปิดวันที่ 24 ธ.ค.) เป็นตัวเลือกดีสำหรับเย็นวันที่ 25 หรือ 26 ธ.ค. หากจัดในปี 2027",
+"usually opens on public holidays. Or a day trip to Heidelberg or the Rhine, or a thermal spa in Wiesbaden.":"มักเปิดในวันหยุดนักขัตฤกษ์ หรือไปเที่ยววันเดียวที่ Heidelberg หรือ Rhine หรือสปาน้ำพุร้อนใน Wiesbaden",
+"Eating":"การกิน",
+"On 24 Dec, eat a big lunch: most places close by about 14:00.":"วันที่ 24 ธ.ค. ควรกินมื้อกลางวันให้อิ่ม เพราะร้านส่วนใหญ่ปิดประมาณ 14:00",
+"is open daily and does a Christmas menu. It's the best bet for 25/26 Dec; book by early December and confirm on +49 69 61 25 65.":"เปิดทุกวันและมีเมนูคริสต์มาส เหมาะที่สุดสำหรับวันที่ 25/26 ธ.ค. จองภายในต้นเดือนธันวาคมและยืนยันที่ +49 69 61 25 65",
+"No restaurant, Asian ones included, publishes Christmas hours this far ahead. Check Google Maps that week.":"ยังไม่มีร้านอาหาร รวมถึงร้านเอเชีย ที่ประกาศเวลาเปิดวันคริสต์มาสล่วงหน้าขนาดนี้ ควรตรวจสอบ Google Maps ในสัปดาห์นั้น",
+"Supermarkets are shut 25–26 Dec, so stock up on the 23rd or 24th.":"ซูเปอร์มาร์เก็ตปิดวันที่ 25–26 ธ.ค. จึงควรตุนของในวันที่ 23 หรือ 24",
+"Budget for 3 adults":"งบประมาณสำหรับผู้ใหญ่ 3 คน",
+"Estimated totals in":"ยอดรวมประมาณการเป็น",
+"for the whole group, excluding flights. The bar shows the low end; the shaded part runs to the high end.":"สำหรับทั้งกลุ่ม ไม่รวมเที่ยวบิน แถบแสดงระดับต่ำสุด ส่วนที่แรเงาไปจนถึงระดับสูงสุด",
+"Activity tickets assume Lindt, the Duomo rooftop by lift, the Last Supper, the Main Tower, the Kaiserburg and the Strasbourg cathedral platform for 3. Food assumes about $90–150 per person per day. Hotels assume Fred Hotel (Zurich, triple), Hotel Berna (Milan, triple), Le Grand Hôtel (Strasbourg, double + single) and IntercityHotel Süd (Frankfurt, double + single), with city taxes.":"ตั๋วกิจกรรมคิดจาก Lindt, ดาดฟ้า Duomo ขึ้นลิฟต์, The Last Supper, Main Tower, Kaiserburg และระเบียงมหาวิหาร Strasbourg สำหรับ 3 คน อาหารคิดประมาณ $90–150 ต่อคนต่อวัน โรงแรมคิดจาก Fred Hotel (Zurich, ห้อง 3 คน), Hotel Berna (Milan, ห้อง 3 คน), Le Grand Hôtel (Strasbourg, ห้องคู่ + ห้องเดี่ยว) และ IntercityHotel Süd (Frankfurt, ห้องคู่ + ห้องเดี่ยว) รวมภาษีเมือง",
+"Researched December 2026 from official tourism, rail operator and hotel sites, Seat61, Time Out, Michelin, Gault&Millau and travel guides. All 2027 dates, opening hours and prices need checking closer to the trip.":"ค้นคว้าเมื่อธันวาคม 2026 จากเว็บไซต์การท่องเที่ยว หน่วยงานรถไฟ และโรงแรมอย่างเป็นทางการ, Seat61, Time Out, Michelin, Gault&Millau และคู่มือท่องเที่ยว วันที่ เวลาเปิด และราคาทั้งหมดของปี 2027 ต้องตรวจสอบอีกครั้งก่อนเดินทาง",
+"14–17 Dec":"14–17 ธ.ค.",
+"Train ~4–5½h":"รถไฟ ~4–5½ ชม.",
+"18–19 Dec":"18–19 ธ.ค.",
+"EuroCity ~3h20":"EuroCity ~3 ชม. 20 น.",
+"20–21 Dec":"20–21 ธ.ค.",
+"Via Basel ~6h":"ผ่าน Basel ~6 ชม.",
+"22–23 Dec":"22–23 ธ.ค.",
+"TGV/ICE ~2h":"TGV/ICE ~2 ชม.",
+"24–27 Dec":"24–27 ธ.ค.",
+"13 Dec":"13 ธ.ค.",
+"Mon":"จ.",
+"Fly out":"บินไป",
+"Overnight flight.":"เที่ยวบินข้ามคืน",
+"Tue–Fri":"อ.–ศ.",
+"With your aunt's friend as guide":"มีเพื่อนของคุณน้าเป็นไกด์",
+"Do the Frankfurt market now (it closes about 22 Dec), plus the Kleinmarkthalle and Sachsenhausen apple-wine taverns. Go to Nuremberg on a weekday (direct ICE, about 2h): Kaiserburg, the Frauenkirche clock at 12:00, bratwurst 'Drei im Weggla', Lebkuchen shopping and the Christkindlesmarkt at dusk. Book a Main Tower dinner on one of these nights; it's closed over Christmas.":"ไปตลาด Frankfurt ตอนนี้ (ปิดประมาณวันที่ 22 ธ.ค.) และไป Kleinmarkthalle กับร้านเหล้าแอปเปิลใน Sachsenhausen ไป Nuremberg ในวันธรรมดา (ICE ตรง ประมาณ 2 ชม.): Kaiserburg, นาฬิกา Frauenkirche เวลา 12:00, bratwurst 'Drei im Weggla', ซื้อ Lebkuchen และ Christkindlesmarkt ตอนพลบค่ำ จองดินเนอร์ที่ Main Tower ในคืนใดคืนหนึ่งช่วงนี้ (ปิดช่วงคริสต์มาส)",
+"18 Dec":"18 ธ.ค.",
+"Sat":"ส.",
+"Train, 1 change in Munich, about 5–5½h":"รถไฟ เปลี่ยนขบวน 1 ครั้งที่ Munich ประมาณ 5–5½ ชม.",
+"Leave by about 9:00. In the evening: the Singing Christmas Tree, the Bahnhofstrasse lights and fondue at Bellevue Noël. If you leave from Frankfurt instead, there's a direct ICE in about 4h.":"ออกก่อนประมาณ 9:00 ตอนเย็น: Singing Christmas Tree, ไฟประดับ Bahnhofstrasse และฟองดูที่ Bellevue Noël หากออกจาก Frankfurt แทน จะมี ICE ตรงประมาณ 4 ชม.",
+"19 Dec":"19 ธ.ค.",
+"Sun":"อา.",
+"Your list, plus Lindt":"ตามรายการของคุณ บวก Lindt",
+"Old Town loop: Lindenhof → Fraumünster → Grossmünster. Lindt Home of Chocolate (book a slot; open Sundays). Lake Zurich at Bürkliplatz, or Uetliberg for sunset. Most shops are shut on Sundays, but 19 Dec is likely an Advent shopping Sunday (check), and the station shops always open. Dinner: Zeughauskeller or Swiss Chuchi.":"เส้นทางเมืองเก่า: Lindenhof → Fraumünster → Grossmünster. Lindt Home of Chocolate (จองช่วงเวลา; เปิดวันอาทิตย์) ทะเลสาบ Zurich ที่ Bürkliplatz หรือ Uetliberg สำหรับชมพระอาทิตย์ตก ร้านค้าส่วนใหญ่ปิดวันอาทิตย์ แต่วันที่ 19 ธ.ค. น่าจะเป็นวันอาทิตย์ช้อปปิ้งเทศกาล Advent (ควรตรวจสอบ) และร้านค้าในสถานีเปิดเสมอ ดินเนอร์: Zeughauskeller หรือ Swiss Chuchi",
+"20 Dec":"20 ธ.ค.",
+"Direct EuroCity, about 3h20":"EuroCity ตรง ประมาณ 3 ชม. 20 น.",
+"Take a train around 9:00 to arrive by lunch. Afternoon: the Duomo and the rooftop at sunset (book), the Galleria, a Luini panzerotto and the Duomo Christmas market. Evening: Navigli aperitivo. Museums and the Last Supper are closed on Mondays.":"นั่งรถไฟประมาณ 9:00 ถึงก่อนมื้อกลางวัน บ่าย: Duomo และดาดฟ้าตอนพระอาทิตย์ตก (จอง), Galleria, panzerotto จาก Luini และตลาดคริสต์มาสที่ Duomo เย็น: อาเปริตีโวที่ Navigli พิพิธภัณฑ์และ The Last Supper ปิดวันจันทร์",
+"21 Dec":"21 ธ.ค.",
+"Tue":"อ.",
+"Museum day":"วันพิพิธภัณฑ์",
+"The Last Supper (booked slot), then the Sforza Castle museums or Brera. Late afternoon: Porta Nuova (Bosco Verticale and the Gae Aulenti tree). Buy panettone at Marchesi or Cova.":"The Last Supper (ช่วงเวลาที่จอง) จากนั้นพิพิธภัณฑ์ Sforza Castle หรือ Brera ช่วงบ่ายแก่: Porta Nuova (Bosco Verticale และต้นไม้ Gae Aulenti) ซื้อ panettone ที่ Marchesi หรือ Cova",
+"22 Dec":"22 ธ.ค.",
+"Wed":"พ.",
+"EuroCity to Basel, then a regional train; about 6h":"EuroCity ไป Basel แล้วต่อรถไฟ 지역ขบวน ประมาณ 6 ชม.",
+"Leave about 8:00 to arrive mid-afternoon. Evening: Place Broglie market, the Place Kléber tree, Rue Mercière looking up at the cathedral, vin chaud. Dinner at a winstub (book ahead).":"ออกประมาณ 8:00 ถึงช่วงบ่ายกลาง ๆ เย็น: ตลาด Place Broglie, ต้นคริสต์มาสที่ Place Kléber, Rue Mercière มองขึ้นไปที่มหาวิหาร, vin chaud ดินเนอร์ที่ winstub (จองล่วงหน้า)",
+"23 Dec":"23 ธ.ค.",
+"Thu":"พฤ.",
+"Regional train, about 30 min each way":"รถไฟ 지역ขบวน ประมาณ 30 นาทีต่อเที่ยว",
+"Morning: the cathedral platform at 9:30 before the crowds, then Petite France and the Barrage Vauban. Around 12:30, train to Colmar for lunch, the markets, the Koïfhus and Little Venice lit up at dusk. Come back around 19:00. Colmar's markets run until about the 29th.":"เช้า: ระเบียงมหาวิหารเวลา 9:30 ก่อนคนแน่น แล้วไป Petite France และ Barrage Vauban ประมาณ 12:30 นั่งรถไฟไป Colmar เพื่อมื้อกลางวัน ตลาด Koïfhus และ Little Venice ที่เปิดไฟตอนพลบค่ำ กลับประมาณ 19:00 ตลาดของ Colmar เปิดถึงประมาณวันที่ 29",
+"24 Dec":"24 ธ.ค.",
+"Fri":"ศ.",
+"Direct TGV/ICE, about 2h":"TGV/ICE ตรง ประมาณ 2 ชม.",
+"Travel in the morning; Christmas Eve service thins out after about 14:00. Have a big lunch, then be at the Römerberg for the bell ringing at 17:00, followed by a church service or a booked dinner.":"เดินทางตอนเช้า พิธีคริสต์มาสอีฟจะเบาบางลงหลังประมาณ 14:00 กินมื้อกลางวันให้อิ่ม แล้วไปที่ Römerberg เพื่อฟังระฆังเวลา 17:00 ตามด้วยพิธีในโบสถ์หรือดินเนอร์ที่จองไว้",
+"25 Dec":"25 ธ.ค.",
+"Christmas Day":"วันคริสต์มาส",
+"A slow brunch, a riverside walk across the Eiserner Steg, the Palmengarten Winter Lights in the evening (if running), and a booked Christmas dinner.":"บรันช์สบาย ๆ เดินริมแม่น้ำข้าม Eiserner Steg ชม Palmengarten Winter Lights ตอนเย็น (หากจัด) และดินเนอร์คริสต์มาสที่จองไว้",
+"26 Dec":"26 ธ.ค.",
+"Relax":"พักผ่อน",
+"Shops are closed, so do gifts on the way. The Städel, a thermal spa, or a day trip to Heidelberg.":"ร้านค้าปิด จึงควรซื้อของขวัญระหว่างทาง ไป Städel, สปาน้ำพุร้อน หรือเที่ยววันเดียวที่ Heidelberg",
+"27 Dec":"27 ธ.ค.",
+"Fly home":"บินกลับบ้าน",
+"Shops are open again if there's time. The airport is 11–15 min by S-Bahn S8/S9, or take an ICE for more luggage space.":"ร้านค้าเปิดอีกครั้งหากมีเวลา สนามบินอยู่ห่าง 11–15 นาทีโดย S-Bahn S8/S9 หรือนั่ง ICE เพื่อให้มีที่วางกระเป๋ามากขึ้น",
+"Direct ICE, about hourly":"ICE ตรง ประมาณทุกชั่วโมง",
+"~2h05":"~2 ชม. 05 น.",
+"Sat 18 Dec":"ส. 18 ธ.ค.",
+"ICE to Munich, then EuroCity to Zurich (1 change). Avoid the Stuttgart route: it's under construction.":"ICE ไป Munich แล้วต่อ EuroCity ไป Zurich (เปลี่ยน 1 ครั้ง) เลี่ยงเส้นทาง Stuttgart เพราะกำลังก่อสร้าง",
+"~5–5½h":"~5–5½ ชม.",
+"Frankfurt → Zurich (if leaving from Frankfurt)":"Frankfurt → Zurich (หากออกจาก Frankfurt)",
+"Direct ICE via Basel":"ICE ตรงผ่าน Basel",
+"~4h":"~4 ชม.",
+"Mon 20 Dec":"จ. 20 ธ.ค.",
+"Direct EuroCity via the Gotthard. The seat reservation is compulsory and included.":"EuroCity ตรงผ่าน Gotthard ต้องจองที่นั่งและรวมอยู่ในตั๋วแล้ว",
+"~3h20":"~3 ชม. 20 น.",
+"Wed 22 Dec":"พ. 22 ธ.ค.",
+"EuroCity to Basel SBB, then a regional train to Strasbourg from the French platforms 30–35 (1 change). Not via Paris: 10h+ with a cross-city transfer.":"EuroCity ไป Basel SBB แล้วต่อรถไฟ 지역ขบวนไป Strasbourg จากชานชาลาฝั่งฝรั่งเศส 30–35 (เปลี่ยน 1 ครั้ง) ไม่ผ่าน Paris ซึ่งใช้เวลา 10 ชม. ขึ้นไปพร้อมเปลี่ยนข้ามเมือง",
+"~6h":"~6 ชม.",
+"Thu 23 Dec":"พฤ. 23 ธ.ค.",
+"Regional train, 20–40 a day, no booking needed":"รถไฟ 지역ขบวน 20–40 ขบวนต่อวัน ไม่ต้องจอง",
+"~30 min":"~30 นาที",
+"$10–25 each way":"$10–25 ต่อเที่ยว",
+"$30–40 each way":"$30–40 ต่อเที่ยว",
+"Fri 24 Dec":"ศ. 24 ธ.ค.",
+"Direct TGV/ICE (about 4 a day), or change at Offenburg or Karlsruhe. Go before about 14:00.":"TGV/ICE ตรง (ประมาณ 4 ขบวนต่อวัน) หรือเปลี่ยนที่ Offenburg หรือ Karlsruhe ออกก่อนประมาณ 14:00",
+"~2h":"~2 ชม.",
+"Mon 27 Dec":"จ. 27 ธ.ค.",
+"Frankfurt Hbf → Airport":"Frankfurt Hbf → สนามบิน",
+"S-Bahn S8/S9 from platforms 101–104, or an ICE":"S-Bahn S8/S9 จากชานชาลา 101–104 หรือ ICE",
+"~11–15 min":"~11–15 นาที",
+"Reserve seats together on every long train, at a table of 4 or next to the racks. On DB it's about $9 per person in 2nd class.":"จองที่นั่งติดกันบนรถไฟระยะไกลทุกขบวน แบบโต๊ะ 4 ที่นั่งหรือข้างชั้นวางกระเป๋า บน DB ประมาณ $9 ต่อคนในชั้น 2",
+"Consider 1st class for Nuremberg → Zurich, Zurich → Milan and Milan → Basel. On early fares it's often only $40–90 more each, with far more luggage space.":"พิจารณาชั้น 1 สำหรับ Nuremberg → Zurich, Zurich → Milan และ Milan → Basel บนตั๋วจองล่วงหน้ามักเพิ่มเพียง $40–90 ต่อคน แต่มีที่วางกระเป๋ามากกว่ามาก",
+"Board as soon as the doors open: one person holds the seats while the other two stow the cases.":"ขึ้นรถทันทีที่ประตูเปิด: คนหนึ่งจองที่นั่งไว้อีกสองคนเก็บกระเป๋า",
+"Allow 20–30 min to change trains in Munich and Basel, and 15 min at Milano Centrale (it has ticket gates and long walkways; the lifts may be reserved for passengers with reduced mobility).":"เผื่อเวลา 20–30 นาทีสำหรับเปลี่ยนขบวนที่ Munich และ Basel และ 15 นาทีที่ Milano Centrale (มีประตูตั๋วและทางเดินยาว ลิฟต์อาจสงวนไว้สำหรับผู้โดยสารที่เคลื่อนไหวลำบาก)",
+"On double-decker TGVs, take lower-deck seats. TGV rules are 2 large bags plus 1 piece of hand luggage per person, with labels on the cases.":"บน TGV ชั้นสองชั้น ควรเลือกที่นั่งชั้นล่าง กฎของ TGV คือกระเป๋าใบใหญ่ 2 ใบและกระเป๋าถือ 1 ใบต่อคน พร้อมติดป้ายชื่อกระเป๋า",
+"Frankfurt Hbf and Zurich HB have level platforms. Nuremberg, Strasbourg and Basel have lifts, but they're small.":"Frankfurt Hbf และ Zurich HB มีชานชาลาระดับเดียวกับพื้นรถ Nuremberg, Strasbourg และ Basel มีลิฟต์แต่มีขนาดเล็ก",
+"Zurich · 18–20 Dec, 2 nights":"Zurich · 18–20 ธ.ค. 2 คืน",
+"Hotel":"โรงแรม",
+"Rating":"คะแนน",
+"Walk from station":"เดินจากสถานี",
+"Triple / night":"ห้องพัก 3 คน / คืน",
+"Double + single / night":"ห้องคู่ + ห้องเดี่ยว / คืน",
+"Notes":"หมายเหตุ",
+"Our pick":"แนะนำ",
+"3★ Superior · ~8.6":"3★ ระดับ Superior · ~8.6",
+"2–3 min behind the station":"2–3 นาที ด้านหลังสถานี",
+"The triple saves about $150–250 a night. Ask about the lift.":"ห้องพัก 3 คนประหยัดได้ประมาณ $150–250 ต่อคืน สอบถามเรื่องลิฟต์",
+"~5 min, gentle slope":"~5 นาที ทางลาดชันเล็กน้อย",
+"ask":"สอบถาม",
+"Lift not confirmed. Breakfast is rated low.":"ยังไม่ยืนยันเรื่องลิฟต์ อาหารเช้าได้คะแนนต่ำ",
+"~4 min flat, over the river":"~4 นาที ทางเรียบ ข้ามแม่น้ำ",
+"extra bed if offered":"เตียงเสริม (ถ้ามี)",
+"Excellent location; at the top of the budget.":"ทำเลดีเยี่ยม อยู่ที่ระดับบนของงบประมาณ",
+"Milan · 20–22 Dec, 2 nights":"Milan · 20–22 ธ.ค. 2 คืน",
+"~3 min from Centrale":"~3 นาทีจาก Centrale",
+"Best value. Metro M3 to the Duomo in about 10 min.":"คุ้มที่สุด รถไฟใต้ดิน M3 ไป Duomo ประมาณ 10 นาที",
+"Opposite the station, ~2 min":"ตรงข้ามสถานี ~2 นาที",
+"Very well reviewed.":"รีวิวดีมาก",
+"3★ · location 9.2":"3★ · ทำเล 9.2",
+"~3 min":"~3 นาที",
+"The cheapest of the three. Breakfast is overpriced.":"ถูกที่สุดในสามแห่ง อาหารเช้าแพงเกินไป",
+"By the Duomo, taxi from the station":"ใกล้ Duomo นั่งแท็กซี่จากสถานี",
+"Breakfast included. Only if you'd rather stay in the old centre; check the lift.":"รวมอาหารเช้า เหมาะหากอยากพักในย่านเมืองเก่า ตรวจสอบเรื่องลิฟต์",
+"Strasbourg · 22–24 Dec, 2 nights · book first":"Strasbourg · 22–24 ธ.ค. 2 คืน · จองก่อน",
+"Directly opposite the station":"ตรงข้ามสถานี",
+"Renovated; the easiest with cases.":"ปรับปรุงใหม่ สะดวกที่สุดเมื่อมีกระเป๋าใบใหญ่",
+"~2 min":"~2 นาที",
+"$297–462 (family room)":"$297–462 (ห้องสำหรับครอบครัว)",
+"Lift confirmed. The cheapest way to sleep 3, but scores a little lower.":"ยืนยันเรื่องลิฟต์แล้ว วิธีถูกที่สุดสำหรับนอน 3 คน แต่คะแนนต่ำกว่าเล็กน้อย",
+"~8 min, in the old centre":"~8 นาที ในย่านเมืองเก่า",
+"Best for evenings at the markets.":"ดีที่สุดสำหรับมื้อเย็นชมตลาด",
+"Frankfurt backup · 14–18 Dec (4 nights) and 24–27 Dec (3 nights)":"Frankfurt สำรอง · 14–18 ธ.ค. (4 คืน) และ 24–27 ธ.ค. (3 คืน)",
+"3–5 min, quiet south side":"3–5 นาที ฝั่งใต้ที่เงียบสงบ",
+"no triple":"ไม่มีห้องพัก 3 คน",
+"$363–528 (Christmas: $281–413)":"$363–528 (คริสต์มาส: $281–413)",
+"Free-cancellation rate as a backup. Includes a free local transport ticket.":"อัตรายกเลิกฟรีสำหรับเป็นตัวสำรอง รวมตั๋วขนส่งท้องถิ่นฟรี 1 ใบ",
+"~2 min, south side":"~2 นาที ฝั่งใต้",
+"$330–479 (Christmas: $264–380)":"$330–479 (คริสต์มาส: $264–380)",
+"Lift confirmed; historic building.":"ยืนยันเรื่องลิฟต์แล้ว อาคารประวัติศาสตร์",
+"4★ · top of the range":"4★ · ระดับสูงสุด",
+"4–7 min, southeast":"4–7 นาที ฝั่งตะวันออกเฉียงใต้",
+"$314–462 (with extra bed)":"$314–462 (พร้อมเตียงเสริม)",
+"Has its own restaurant, which helps on Christmas Eve.":"มีร้านอาหารของโรงแรมเอง ซึ่งช่วยได้ในวันคริสต์มาสอีฟ",
+"Frankfurt: avoid hotels on Taunusstraße, Elbestraße and Moselstraße (the red-light area northeast of the station). Stay on the south side.":"Frankfurt: เลี่ยงโรงแรมบน Taunusstraße, Elbestraße และ Moselstraße (ย่านโคมแดงทางตะวันออกเฉียงเหนือของสถานี) ให้พักฝั่งใต้",
+"Schnitzel with green sauce and apple wine. The classic tavern; open daily, with a Christmas menu.":"Schnitzel กับซอสสีเขียวและไวน์แอปเปิล ร้านแบบดั้งเดิม เปิดทุกวัน มีเมนูคริสต์มาส",
+"A painted-wall apple-wine tavern. Walk in as 3; closed Mon–Tue.":"ร้านไวน์แอปเปิลผนังภาพวาด เข้าไปแบบ 3 คนได้เลย ปิด จ.–อ.",
+"Food hall dubbed an influencer hotspot. Frau Schreiber's sausage stall has the queue. Closed Sundays and holidays.":"ตลาดอาหารที่ได้ชื่อว่าเป็นจุดยอดนิยมของอินฟลูเอนเซอร์ แผงไส้กรอกของ Frau Schreiber คือที่มีคิวยาว ปิดวันอาทิตย์และวันหยุด",
+"The nicer dinner: a tasting menu on the 53rd floor. Go on 14–17 Dec.":"มื้อเย็นที่หรูขึ้น: เมนูชิมบนชั้น 53 ไปช่วง 14–17 ธ.ค.",
+"Asian food":"อาหารเอเชีย",
+"Homemade noodles; Time Out calls it legendary. Book dinner.":"บะหมี่ทำเอง Time Out เรียกว่าเป็นตำนาน ควรจองมื้อเย็น",
+"Vietnamese near the station. Bring cash (no Visa/Mastercard).":"เวียดนามใกล้สถานี เตรียมเงินสด (ไม่รับ Visa/Mastercard)",
+"Cantonese dim sum. Small, so book.":"ติ่มซำกวางตุ้ง ร้านเล็ก จึงควรจอง",
+"Thai, rated 4.8.":"อาหารไทย คะแนน 4.8",
+"Cafés and sweets:":"คาเฟ่และของหวาน:",
+"Confiserie Graff (Black Forest domes) · Iimori (French-Japanese patisserie) · Bitter & Zart (hot chocolate). Try Frankfurter Kranz cake and Bethmännchen marzipan.":"Confiserie Graff (โดม Black Forest) · Iimori (ขนมอบฝรั่งเศส-ญี่ปุ่น) · Bitter & Zart (ช็อกโกแลตร้อน) ลองเค้ก Frankfurter Kranz และมาซิปัน Bethmännchen",
+"Rostbratwurst grilled over beechwood. Michelin-listed, next to the market.":"Rostbratwurst ย่างบนไม้บีช Michelin แนะนำ อยู่ติดตลาด",
+"A huge hall: bratwurst, Schäufele and pork knuckle.":"โถงใหญ่: bratwurst, Schäufele และขาหมู",
+"Crackling pork shoulder, Franconia's signature dish.":"ไหล่หมูกรอบ อาหารเอกลักษณ์ของ Franconia",
+"'Drei im Weckla': 3 mini sausages in a roll. The cheap, quick pick.":"'Drei im Weckla': ไส้กรอกเล็ก 3 ชิ้นในขนมปัง ตัวเลือกถูกและเร็ว",
+"Authentic, cosy Vietnamese.":"เวียดนามแท้ ๆ บรรยากาศอบอุ่น",
+"Vietnamese, listed by the tourism board.":"เวียดนาม อยู่ในรายชื่อของหน่วยงานการท่องเที่ยว",
+"Wicklein on the market square (Lebkuchen since 1615) · Lebkuchen-Schmidt gift tins · Gebr. Fraunholz Elisenlebkuchen. At the market: Feuerzangenbowle.":"Wicklein ริมจัตุรัสตลาด (Lebkuchen ตั้งแต่ปี 1615) · กระปุกของขวัญ Lebkuchen-Schmidt · Gebr. Fraunholz Elisenlebkuchen ที่ตลาด: Feuerzangenbowle",
+"Veal in cream sauce with rösti, in a former armoury. Book.":"เนื้อลูกวัวในซอสครีมพร้อม rösti ในอาคารคลังอาวุธเดิม ควรจอง",
+"Cheese fondue and raclette in the old town.":"ฟองดูชีสและ raclette ในย่านเมืองเก่า",
+"The St. Gallen bratwurst institution since 1963. Cheap and quick.":"สถาบัน bratwurst แห่ง St. Gallen ตั้งแต่ปี 1963 ถูกและเร็ว",
+"The splurge: original Chagall and Picasso on the walls.":"มื้อหรู: ภาพต้นฉบับของ Chagall และ Picasso บนผนัง",
+"Called Zurich's best phở.":"ขึ้นชื่อว่าเป็น phở ที่ดีที่สุดของ Zurich",
+"Among Zurich's best Thai, per Time Out.":"หนึ่งในอาหารไทยที่ดีที่สุดของ Zurich ตาม Time Out",
+"Ramen right by the station.":"ราเมงติดสถานี",
+"Sprüngli at Paradeplatz (Luxemburgerli mini macarons, hot chocolate) · Péclard im Schober (fairy-tale café, often called the best hot chocolate in Zurich).":"Sprüngli ที่ Paradeplatz (มินิมาการอง Luxemburgerli, ช็อกโกแลตร้อน) · Péclard im Schober (คาเฟ่เทพนิยาย มักถูกเรียกว่าช็อกโกแลตร้อนที่ดีที่สุดใน Zurich)",
+"Fried panzerotti by the Duomo. Locals queue daily.":"panzerotti ทอดใกล้ Duomo คนท้องถิ่นเข้าแถวทุกวัน",
+"The TikTok-famous giant sandwiches. Viral.":"แซนด์วิชยักษ์ที่ดังบน TikTok ไวรัล",
+"Top-ranked risotto alla milanese and cotoletta. Book.":"risotto alla milanese และ cotoletta ที่ได้อันดับต้น ๆ ควรจอง",
+"Ossobuco with saffron risotto since 1921.":"Ossobuco กับ risotto สีเหลือง saffron ตั้งแต่ปี 1921",
+"Viral smash burgers at Navigli. Expect a 40+ min queue.":"สแมชเบอร์เกอร์ไวรัลที่ Navigli คิวน่าจะ 40 นาทีขึ้นไป",
+"under $15":"ต่ำกว่า $15",
+"Handmade dumplings in Chinatown. Takeaway only.":"เกี๊ยวทำมือใน Chinatown สั่งกลับบ้านเท่านั้น",
+"The ramen pioneer in Isola.":"ผู้บุกเบิกราเมงใน Isola",
+"Signor Lievito (viral cinnamon rolls, a 250k-view TikTok) · Umberto 1934 (the TikTok affogato) · Pasticceria Marchesi 1824 in the Galleria and Cova for panettone to take away.":"Signor Lievito (ซินนามอนโรลส์ไวรัล TikTok 250k วิว) · Umberto 1934 (affogato ดังบน TikTok) · Pasticceria Marchesi 1824 ใน Galleria และ Cova สำหรับ panettone ซื้อกลับ",
+"An iconic winstub: choucroute and baeckeoffe. Booking essential in market week.":"winstub ระดับไอคอน: choucroute และ baeckeoffe ต้องจองในช่วงสัปดาห์ตลาด",
+"Generous choucroute garnie.":"choucroute garnie จัดเต็ม",
+"Gault&Millau-listed; tarte flambée.":"อยู่ในรายชื่อ Gault&Millau; tarte flambée",
+"Tarte flambée, including sweet ones. Cheap, walk in.":"tarte flambée รวมแบบหวาน ราคาถูก เดินเข้าไปได้เลย",
+"Tonkotsu or black-garlic ramen.":"ราเมง Tonkotsu หรือกระเทียมดำ",
+"No-frills phở for a quick lunch.":"phở แบบเรียบง่ายสำหรับมื้อกลางวันเร็ว ๆ",
+"Pâtisserie Christian (dark hot chocolate) · Maison Naegel (kougelhopf) · Mireille Oster (gingerbread, Petite France). At the market: white vin chaud and bredele.":"Pâtisserie Christian (ช็อกโกแลตร้อนเข้ม) · Maison Naegel (kougelhopf) · Mireille Oster (ขนมขิง Petite France) ที่ตลาด: vin chaud สีขาวและ bredele",
+"The most-recommended winstub, in Little Venice. Book ahead.":"winstub ที่ถูกแนะนำมากที่สุดใน Little Venice ควรจองล่วงหน้า",
+"Where locals go, away from the crowds.":"ที่ที่คนท้องถิ่นไป ห่างจากฝูงชน",
+"Lonely Planet's tarte flambée pick.":"tarte flambée ตัวเลือกของ Lonely Planet",
+"Pâtisserie Gilg (kougelhopf, since 1936) · Jadis et Gourmande (tea room at the entrance to Little Venice).":"Pâtisserie Gilg (kougelhopf ตั้งแต่ปี 1936) · Jadis et Gourmande (ร้านน้ำชาที่ทางเข้า Little Venice)",
+"Frankfurt Christmas market":"ตลาดคริสต์มาส Frankfurt",
+"on the Römerberg, free (2026: 23 Nov–22 Dec).":"ที่ Römerberg ฟรี (2026: 23 พ.ย.–22 ธ.ค.)",
+"viewing deck, about $15 each.":"ดาดฟ้าชมวิว ประมาณ $15 ต่อคน",
+", free, one of the world's most famous markets (2026: 27 Nov–24 Dec, 10:00–21:00).":" ฟรี หนึ่งในตลาดคริสต์มาสที่มีชื่อเสียงที่สุดในโลก (2026: 27 พ.ย.–24 ธ.ค. 10:00–21:00)",
+"in Nuremberg, about $12–15, for the best view over the red roofs.":"ใน Nuremberg ประมาณ $12–15 สำหรับวิวหลังคาสีแดงที่สวยที่สุด",
+"Frauenkirche clock":"นาฬิกา Frauenkirche",
+"at 12:00 and the brass ring at the":"เวลา 12:00 และวงแหวนทองเหลืองที่",
+", both free.":" ทั้งสองอย่างฟรี",
+"for art on a cold day, about $26–30.":"สำหรับงานศิลปะในวันหนาว ประมาณ $26–30",
+"Your list:":"รายการของคุณ:",
+"(its 'Lucy' lights are viral at night).":"(ไฟ 'Lucy' ของที่นี่ดังมากตอนกลางคืน)",
+", $31 each (book a slot): the 9 m chocolate fountain, big on TikTok.":" $31 ต่อคน (จองช่วงเวลา) น้ำพุช็อกโกแลตสูง 9 ม. ดังมากบน TikTok",
+"at Werdmühleplatz: choirs on a tree-shaped stage, free (2026: until 23 Dec).":"ที่ Werdmühleplatz: คณะนักร้องบนเวทีรูปต้นไม้ ฟรี (2026: ถึง 23 ธ.ค.)",
+"(it replaced the Wienachtsdorf) for fondue, and the indoor market at the main station.":"(แทนที่ Wienachtsdorf) สำหรับฟองดู และตลาดในร่มที่สถานีกลาง",
+"for sunset: 20–25 min on the S10. Sometimes you rise above the fog.":"สำหรับพระอาทิตย์ตก: 20–25 นาทีโดย S10 บางครั้งจะขึ้นไปเหนือหมอก",
+": CHF 36 for 24h (about $65). Worth it only with Uetliberg, Lindt (20% off) and plenty of trams.":": CHF 36 สำหรับ 24 ชม. (ประมาณ $65) คุ้มเฉพาะเมื่อไป Uetliberg, Lindt (ลด 20%) และนั่งรถรางหลายครั้ง",
+"Duomo + rooftop terraces":"Duomo + ดาดฟ้าชมวิว",
+"by lift, about $43 each. Book on duomomilano.it and go at sunset.":"ขึ้นลิฟต์ ประมาณ $43 ต่อคน จองที่ duomomilano.it และไปตอนพระอาทิตย์ตก",
+", about $41 each from 2027. Closed Mondays, so Tue 21 Dec only. Sells out within minutes.":" ประมาณ $41 ต่อคนตั้งแต่ปี 2027 ปิดวันจันทร์ จึงไปได้เฉพาะ อ. 21 ธ.ค. ตั๋วหมดภายในไม่กี่นาที",
+": the giant tree and the bull-mosaic spin.":": ต้นคริสต์มาสยักษ์และการหมุนตัวบนโมเสกกระทิง",
+": free courtyards; museums about $8–17.":": ลานภายในฟรี; พิพิธภัณฑ์ประมาณ $8–17",
+"lanes and the Pinacoteca (about $25–33).":"ตรอกและ Pinacoteca (ประมาณ $25–33)",
+"canals at dusk for aperitivo, and the":"คลองตอนพลบค่ำสำหรับอาเปริตีโว และ",
+"towers.":"อาคาร",
+"on Place Broglie, since 1570 (2026: 27 Nov–24 Dec). Expect bag checks on the bridges.":"ที่ Place Broglie ตั้งแต่ปี 1570 (2026: 27 พ.ย.–24 ธ.ค.) อาจมีการตรวจกระเป๋าบนสะพาน",
+"giant tree and the":"ต้นคริสต์มาสยักษ์และ",
+"view of the cathedral, the classic Reel shot.":"วิวของมหาวิหาร มุมคลาสสิกสำหรับถ่ายวิดีโอ Reels",
+"Cathedral platform":"ระเบียงมหาวิหาร",
+": 330 steps, about $13. The astronomical clock show may not run during the market.":": 330 ขั้น ประมาณ $13 การแสดงนาฬิกาดาราศาสตร์อาจไม่จัดในช่วงตลาด",
+"and the free":"และ",
+"rooftop terrace.":" ดาดฟ้าชมวิวฟรี",
+"and its 5 markets (2026: until 29 Dec). Often said to have inspired Howl's Moving Castle.":"และตลาดทั้ง 5 แห่ง (2026: ถึง 29 ธ.ค.) กล่าวกันว่าเป็นแรงบันดาลใจให้ Howl's Moving Castle",
+"Colmar extras:":"Colmar เพิ่มเติม:",
+"the Koïfhus covered craft market, Maison Pfister, and the Unterlinden Museum (about $21).":"ตลาดงานฝีมือในร่ม Koïfhus, Maison Pfister และพิพิธภัณฑ์ Unterlinden (ประมาณ $21)",
+"Now – early 2027":"ตอนนี้ – ต้นปี 2027",
+"Strasbourg hotel.":"โรงแรม Strasbourg",
+"Book a free-cancellation rate as soon as December 2027 dates open (about 12 months ahead). Same for the Frankfurt backup hotel.":"จองอัตรายกเลิกฟรีทันทีที่เปิดจองวันที่เดือนธันวาคม 2027 (ประมาณ 12 เดือนล่วงหน้า) เช่นเดียวกับโรงแรมสำรองใน Frankfurt",
+"June 2027":"มิถุนายน 2027",
+"Last Supper.":"The Last Supper",
+"The Sep–Dec block went on sale on 23 June in 2026. Book Tue 21 Dec for all 3 (tickets carry names). Fallback: extra tickets come out every Wednesday at 12:00 for the following week.":"ช่วง ก.ย.–ธ.ค. เปิดขายเมื่อวันที่ 23 มิ.ย. 2026 จอง อ. 21 ธ.ค. สำหรับ 3 คน (ตั๋วระบุชื่อ) ตัวสำรอง: ตั๋วเพิ่มจะออกทุกวันพุธเวลา 12:00 สำหรับสัปดาห์ถัดไป",
+"June–Aug 2027":"มิ.ย.–ส.ค. 2027",
+"Zurich and Milan hotels":"โรงแรมใน Zurich และ Milan",
+", 4–6 months ahead. Triple rooms sell out before doubles.":" ล่วงหน้า 4–6 เดือน ห้องพัก 3 คนจะเต็มก่อนห้องคู่",
+"Late Sep – mid-Oct 2027":"ปลาย ก.ย. – กลาง ต.ค. 2027",
+"All trains.":"รถไฟทุกขบวน",
+"Watch the DB Navigator and SBB apps from late September; most legs open around mid-October. Book the cheapest early fares straight away.":"ติดตามแอป DB Navigator และ SBB ตั้งแต่ปลายเดือนกันยายน ขบวนส่วนใหญ่จะเปิดประมาณกลางเดือนตุลาคม จองตั๋วจองล่วงหน้าที่ถูกที่สุดทันที",
+"Oct–Nov 2027":"ต.ค.–พ.ย. 2027",
+"Check the 2027 market dates and the Christmas Eve train timetable.":"ตรวจสอบวันที่ตลาดปี 2027 และตารางเวลาเดินรถวันคริสต์มาสอีฟ",
+"Book Christmas Eve and Christmas Day dinners in Frankfurt, and winstubs in Strasbourg and Colmar.":"จองดินเนอร์วันคริสต์มาสอีฟและวันคริสต์มาสใน Frankfurt และ winstub ใน Strasbourg และ Colmar",
+"Late Nov 2027":"ปลาย พ.ย. 2027",
+"Lindt slot, Duomo rooftop, Main Tower dinner,":"ช่วงเวลา Lindt, ดาดฟ้า Duomo, ดินเนอร์ Main Tower,",
+"2–4 weeks ahead.":"ล่วงหน้า 2–4 สัปดาห์",
+"Trains (early fares)":"รถไฟ (ตั๋วจองล่วงหน้า)",
+"Hotels: Zurich, Milan, Strasbourg":"โรงแรม: Zurich, Milan, Strasbourg",
+"Frankfurt hotel backup":"โรงแรม Frankfurt (สำรอง)",
+"Activity tickets":"ตั๋วกิจกรรม",
+"Food, 14 days":"อาหาร 14 วัน",
+"Total without flights: about $7,750–12,360 for 3":"รวมทั้งหมดไม่รวมเที่ยวบิน: ประมาณ $7,750–12,360 สำหรับ 3 คน",
+"if you stay with the friend in Frankfurt, or about $10,050–15,710 with Frankfurt hotels.":"หากพักกับเพื่อนใน Frankfurt หรือประมาณ $10,050–15,710 หากพักโรงแรมใน Frankfurt"
+};
+const page=document.getElementById('page');
+const EN_HTML=page.innerHTML;
+const hasOwn=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 const moneyRe=/\$\s?(\d[\d,]*(?:\.\d+)?)(?:\s*[–—-]\s*\$?\s*(\d[\d,]*(?:\.\d+)?))?/g;
-const hasMoney=/\$\s?\d/;
+const fmtTHB=n=>Math.round(n*RATE).toLocaleString('en-US');
 const toTHB=s=>s.replace(moneyRe,(m,a,b)=>{
   const lo=fmtTHB(parseFloat(a.replace(/,/g,'')));
-  return b===undefined?`฿${lo}`:`฿${lo}–${fmtTHB(parseFloat(b.replace(/,/g,'')))}`;
+  return b===undefined?'฿'+lo:'฿'+lo+'–'+fmtTHB(parseFloat(b.replace(/,/g,'')));
 });
-const originals=new Map();
-function collect(){
-  const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode(n){
+const allText=root=>{
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode(n){
     const p=n.parentElement;
-    if(!p||p.closest('script,style,noscript,#curBtn'))return NodeFilter.FILTER_REJECT;
-    if(!hasMoney.test(n.nodeValue))return NodeFilter.FILTER_REJECT;
-    if(!originals.has(n))originals.set(n,n.nodeValue);
+    if(!p||p.closest('script,style,noscript'))return NodeFilter.FILTER_REJECT;
     return NodeFilter.FILTER_ACCEPT;
   }});
-  const out=[];
-  while(w.nextNode())out.push(w.currentNode);
-  return out;
+  const out=[];while(w.nextNode())out.push(w.currentNode);return out;
+};
+const applyTH=node=>{
+  const m=node.nodeValue.match(/^(\s*)([\s\S]*?)(\s*)$/);
+  if(!m)return;
+  if(hasOwn(TH,m[2]))node.nodeValue=m[1]+TH[m[2]]+m[3];
+};
+function syncStackLabels(){
+  document.querySelectorAll('#page .stack td').forEach(c=>{
+    let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;
+    const t=c.closest('table');
+    c.dataset.l=(t&&t.rows[0]&&t.rows[0].cells[i]?t.rows[0].cells[i].textContent:'');
+  });
 }
-const btn=document.getElementById('curBtn');
-const sym=document.getElementById('curSym');
-const act=document.getElementById('curAct');
-const nameEl=document.getElementById('curName');
-const basisEl=document.getElementById('curBasis');
-const curCodes=document.querySelectorAll('.cur-code');
-let baht=false;
-function render(){
-  btn.setAttribute('aria-pressed',baht?'true':'false');
-  sym.textContent=baht?'$':'฿';
-  act.textContent=baht?'Show prices in AUD':'Show prices in Thai Baht';
-  nameEl.textContent=baht?'Thai baht (THB)':'AUD';
-  basisEl.textContent=baht?`(1 AUD ≈ ${RATE} THB; 1 EUR ≈ 1.65, 1 CHF ≈ 1.80 AUD)`:'(1 EUR ≈ 1.65, 1 CHF ≈ 1.80)';
-  curCodes.forEach(el=>el.textContent=baht?'THB':'AUD');
+function setCurrencyLabels(){
+  const nameEl=document.getElementById('curName');
+  const basisEl=document.getElementById('curBasis');
+  if(nameEl)nameEl.textContent=cur==='aud'
+    ?(lang==='th'?'ดอลลาร์ออสเตรเลีย (AUD)':'AUD')
+    :(lang==='th'?'บาทไทย (THB)':'Thai baht (THB)');
+  if(basisEl)basisEl.textContent=cur==='aud'
+    ?(lang==='th'?'(1 EUR ≈ 1.65, 1 CHF ≈ 1.80 AUD)':'(1 EUR ≈ 1.65, 1 CHF ≈ 1.80)')
+    :('(1 AUD ≈ '+RATE+' THB; 1 EUR ≈ 1.65, 1 CHF ≈ 1.80 AUD)');
+  document.querySelectorAll('#page .cur-code').forEach(el=>el.textContent=cur==='thb'?'THB':'AUD');
 }
-render();
-btn.addEventListener('click',()=>{
-  baht=!baht;
-  collect();
-  for(const [n,orig] of originals) n.nodeValue=baht?toTHB(orig):orig;
-  render();
-});
+const langBtn=document.getElementById('langBtn');
+const langSym=document.getElementById('langSym');
+const langAct=document.getElementById('langAct');
+const langHint=document.getElementById('langHint');
+const curBtn=document.getElementById('curBtn');
+const curSym=document.getElementById('curSym');
+const curAct=document.getElementById('curAct');
+let lang='en',cur='aud';
+function renderButtons(){
+  langBtn.setAttribute('aria-pressed',lang==='th'?'true':'false');
+  langSym.textContent=lang==='th'?'EN':'ก';
+  langAct.textContent=lang==='th'?'แสดงเป็นภาษาอังกฤษ':'Translate to Thai';
+  langHint.textContent=lang==='th'?'Show in English':'เปลี่ยนหน้าเป็นภาษาไทย';
+  curBtn.setAttribute('aria-pressed',cur==='thb'?'true':'false');
+  curSym.textContent=cur==='thb'?'$':'฿';
+  curAct.textContent=lang==='th'
+    ?(cur==='thb'?'แสดงราคาเป็น AUD':'แสดงราคาเป็นบาทไทย')
+    :(cur==='thb'?'Show prices in AUD':'Show prices in Thai Baht');
+}
+function apply(){
+  page.innerHTML=EN_HTML;
+  if(lang==='th')allText(page).forEach(applyTH);
+  setCurrencyLabels();
+  if(cur==='thb')allText(page).forEach(n=>{if(n.nodeValue.includes('$'))n.nodeValue=toTHB(n.nodeValue);});
+  syncStackLabels();
+  renderButtons();
+}
+langBtn.addEventListener('click',()=>{lang=lang==='en'?'th':'en';apply();});
+curBtn.addEventListener('click',()=>{cur=cur==='aud'?'thb':'aud';apply();});
+apply();
 }
 </script>
 </body>
